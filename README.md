@@ -8,6 +8,11 @@ b4geoip публикует v2ray/Xray файл `geoip.dat`.
 
 - `geoip:amazon`
   - `geoip:as16509` — [AS16509](https://ipinfo.io/AS16509)
+- `geoip:cdn77`
+  - `geoip:as60068` — [AS60068](https://ipinfo.io/AS60068)
+  - `geoip:as212238` — [AS212238](https://ipinfo.io/AS212238)
+- `geoip:hetzner`
+  - `geoip:as24940` — [AS24940](https://ipinfo.io/AS24940)
 
 Прямые ссылки на последнюю версию (обновляются раз в день):
 
