@@ -2,15 +2,12 @@
 
 b4geoip публикует v2ray/Xray файл `geoip.dat`.
 
-Категории `geoip.dat` (собираются из префиксов RIPE):
+За основу берётся `geoip.dat` из [Loyalsoldier/v2ray-rules-dat](https://github.com/Loyalsoldier/v2ray-rules-dat) со всеми его категориями (страны, `private`, `google`, `telegram`, `cloudflare` и т.д.).
 
-- `geoip:apple`
-- `geoip:blizzard`
-- `geoip:epicgames`
-- `geoip:sony`
-- `geoip:valve`
-- `geoip:google` (импортируется из [Loyalsoldier/geoip](https://github.com/Loyalsoldier/geoip))
-- `geoip:ru` (импортируется из [Loyalsoldier/geoip](https://github.com/Loyalsoldier/geoip))
+Сверху добавляются ASN из [`config.json`](config.json): для каждого провайдера категория `geoip:<провайдер>` со всеми его ASN и для каждого ASN отдельная категория `geoip:as<номер>`. Префиксы берутся из RIPE.
+
+- `geoip:amazon`
+  - `geoip:as16509` — [AS16509](https://ipinfo.io/AS16509)
 
 Прямые ссылки на последнюю версию (обновляются раз в день):
 

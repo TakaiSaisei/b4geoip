@@ -32,30 +32,28 @@ jobs:
         with:
           go-version: stable
 
+      - name: Fetch ASN prefixes
+        run: |
+          mkdir -p ./tmp/asn
+          jq -r '.[][]' ./config.json |
+            xargs -P 8 -I{} bash -c 'set -eo pipefail
+              curl -fsSL --retry 5 --retry-all-errors --retry-delay 10 \
+                "https://stat.ripe.net/data/announced-prefixes/data.json?resource=AS{}&sourceapp=b4geoip" |
+                jq -r ".data.prefixes[].prefix" > "./tmp/asn/as{}.txt"
+              if [ ! -s "./tmp/asn/as{}.txt" ]; then
+                echo "No prefixes for AS{}" >&2
+                exit 1
+              fi'
+          jq -r 'to_entries[] | "\(.key) \(.value | map("./tmp/asn/as\(.).txt") | join(" "))"' ./config.json |
+            while read -r name files; do
+              cat ${files} > "./tmp/asn/${name}.txt"
+            done
+          wc -l ./tmp/asn/*.txt
+
       - name: Build geoip.dat
         run: |
-          mkdir -p ./tmp ./release
-          jq '{
-            input: (
-              (.geoip | to_entries | map(.key as $name | .value[] | {
-                type: "json",
-                action: "add",
-                args: { name: $name, uri: ., jsonPath: ["data.prefixes.#.prefix"] }
-              }))
-              +
-              ((.geoip_import // []) | map({
-                type: "v2rayGeoIPDat",
-                action: "add",
-                args: { uri: .uri, wantedList: .wantedList }
-              }))
-            ),
-            output: [{
-              type: "v2rayGeoIPDat",
-              action: "output",
-              args: { outputName: "geoip.dat", outputDir: "./release" }
-            }]
-          }' ./config.json > ./tmp/geoip-config.json
-          go run github.com/Loyalsoldier/geoip@latest convert -c ./tmp/geoip-config.json
+          mkdir -p ./release
+          go run github.com/Loyalsoldier/geoip@latest convert -c ./geoip-config.json
 
       - name: Generate checksums
         run: |
